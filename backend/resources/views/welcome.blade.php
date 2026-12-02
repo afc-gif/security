@@ -79,9 +79,48 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <link rel="stylesheet" href="{{ asset('modern-design.css') }}" />
+  <style>
+    /* Keep the home page focused on its image slideshow at tablet sizes. */
+    .home-page .hero-slide-bg {
+      object-fit: cover;
+      object-position: center;
+    }
+
+    .home-page .hero-scrim {
+      background: linear-gradient(90deg, rgba(5, 15, 32, .12), rgba(5, 15, 32, .02));
+    }
+
+    @media (min-width: 769px) and (max-width: 1100px) {
+      .home-page .hero {
+        margin-top: 60px;
+        height: clamp(420px, 64svh, 680px);
+        min-height: 0;
+      }
+
+      .home-page .hero-media,
+      .home-page .hero-slide-bg {
+        height: 100%;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .home-page .hero {
+        margin-top: 72px;
+        height: clamp(360px, 60svh, 520px);
+        min-height: 0;
+        aspect-ratio: auto;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .home-page .hero {
+        height: clamp(320px, 54svh, 440px);
+      }
+    }
+  </style>
   <script type="application/ld+json">{!! json_encode($seoSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
 </head>
-<body>
+<body class="home-page">
   <!-- Premium Navigation -->
   <nav class="navbar">
     <div class="nav-container">
