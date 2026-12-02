@@ -97,9 +97,19 @@
         min-height: 0;
       }
 
-      .home-page .hero-media,
+      .home-page .hero-media {
+        height: 100%;
+        background: #0a1428;
+      }
+
       .home-page .hero-slide-bg {
         height: 100%;
+        object-fit: contain;
+        background: #0a1428;
+      }
+
+      .home-page .hero-scrim {
+        background: transparent;
       }
     }
 
@@ -109,6 +119,19 @@
         height: clamp(360px, 60svh, 520px);
         min-height: 0;
         aspect-ratio: auto;
+      }
+
+      .home-page .hero-media,
+      .home-page .hero-slide-bg {
+        background: #0a1428;
+      }
+
+      .home-page .hero-slide-bg {
+        object-fit: contain;
+      }
+
+      .home-page .hero-scrim {
+        background: transparent;
       }
     }
 
