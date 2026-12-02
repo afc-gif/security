@@ -114,10 +114,13 @@ class BarcodeController extends Controller
             abort(404, 'Barcode not found for this item');
         }
 
-        // Generate SVG barcode
+        // Generate a compact, taller SVG barcode for physical labels. A smaller
+        // width factor shortens the bars without changing the encoded value.
         $barcodeSvg = BarcodeGenerator::generateImage(
             $solutionItem->barcode,
-            'svg'
+            'svg',
+            1,
+            42
         );
 
         return view('barcode.print', [

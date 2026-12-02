@@ -12,56 +12,81 @@
         }
         
         body {
-            font-family: monospace;
+            font-family: Arial, sans-serif;
             background: white;
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
-            padding: 20px;
+            padding: 12px;
         }
         
         .barcode-label {
+            width: min(360px, 100%);
             text-align: center;
-            padding: 40px;
-            border: 2px solid #000;
+            padding: 16px;
+            border: 1px solid #000;
             background: white;
-            max-width: 400px;
         }
         
         .barcode-image {
-            margin: 20px 0;
+            width: 100%;
+            margin: 8px auto;
             display: flex;
             justify-content: center;
         }
         
         .barcode-image img,
         .barcode-image svg {
+            display: block;
+            width: auto;
             max-width: 100%;
             height: auto;
-            border: 1px solid #333;
-            padding: 10px;
         }
         
         .barcode-number {
-            font-size: 24px;
+            font-size: 14px;
             font-weight: bold;
-            letter-spacing: 2px;
-            margin: 20px 0;
+            letter-spacing: 1px;
+            margin: 8px 0 2px;
             font-family: 'Courier New', monospace;
-            word-break: break-all;
+            overflow-wrap: anywhere;
         }
         
         @media print {
+            @page {
+                margin: 5mm;
+            }
+
             body {
                 padding: 0;
+                min-height: 0;
+                display: block;
             }
             
             .barcode-label {
+                width: 64mm;
                 border: none;
                 box-shadow: none;
                 margin: 0;
-                padding: 20px;
+                padding: 2mm;
+            }
+
+            .barcode-image {
+                width: 58mm;
+                max-width: 100%;
+                margin: 1mm auto;
+            }
+
+            .barcode-image img,
+            .barcode-image svg {
+                width: auto;
+                max-width: 100%;
+            }
+
+            .barcode-number {
+                font-size: 10pt;
+                margin-top: 2mm;
             }
         }
     </style>
