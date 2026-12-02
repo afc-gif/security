@@ -55,25 +55,37 @@
         
         @media print {
             @page {
-                margin: 5mm;
+                size: 58mm 30mm;
+                margin: 0;
             }
 
             body {
+                width: 58mm;
+                height: 30mm;
                 padding: 0;
                 min-height: 0;
                 display: block;
+                overflow: hidden;
             }
             
             .barcode-label {
-                width: 64mm;
+                width: 58mm;
+                height: 30mm;
                 border: none;
                 box-shadow: none;
                 margin: 0;
-                padding: 2mm;
+                padding: 1.5mm;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                overflow: hidden;
+                break-after: avoid;
+                page-break-after: avoid;
             }
 
             .barcode-image {
-                width: 58mm;
+                width: 55mm;
                 max-width: 100%;
                 margin: 1mm auto;
             }
@@ -85,8 +97,9 @@
             }
 
             .barcode-number {
-                font-size: 10pt;
-                margin-top: 2mm;
+                font-size: 9pt;
+                letter-spacing: .5px;
+                margin: 1mm 0 0;
             }
         }
     </style>
