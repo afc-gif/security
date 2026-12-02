@@ -68,9 +68,17 @@ class FinancePosController extends Controller
 
         [$from, $to, $periodLabel, $period] = $this->resolvePeriod($request);
 
-        // All completed orders in the period, newest first, paginated
-        $orders = Order::query()
-            ->where('status', 'completed')
+        // Current POS checkout records paid orders with channel=pos. The older
+        // POS flow records completed orders with notes='POS Sale'. Include both.
+        $posSales = Order::query()
+            ->whereIn('status', ['completed', 'paid'])
+            ->where(function ($query) {
+                $query->where('channel', 'pos')
+                    ->orWhere('notes', 'POS Sale');
+            });
+
+        // All POS sales in the period, newest first, paginated
+        $orders = (clone $posSales)
             ->whereBetween('created_at', [$from, $to])
             ->with('items')
             ->orderByDesc('created_at')
@@ -78,24 +86,23 @@ class FinancePosController extends Controller
             ->withQueryString();
 
         // Period total
-        $periodTotal = (float) Order::query()
-            ->where('status', 'completed')
+        $periodTotal = (float) (clone $posSales)
             ->whereBetween('created_at', [$from, $to])
             ->sum('total_amount');
 
         $periodCount = (int) Order::query()
-            ->where('status', 'completed')
+            ->whereIn('status', ['completed', 'paid'])
+            ->where(function ($query) {
+                $query->where('channel', 'pos')
+                    ->orWhere('notes', 'POS Sale');
+            })
             ->whereBetween('created_at', [$from, $to])
             ->count();
 
         // All-time total (for context card)
-        $allTimeTotal = (float) Order::query()
-            ->where('status', 'completed')
-            ->sum('total_amount');
+        $allTimeTotal = (float) (clone $posSales)->sum('total_amount');
 
-        $allTimeCount = (int) Order::query()
-            ->where('status', 'completed')
-            ->count();
+        $allTimeCount = (int) (clone $posSales)->count();
 
         $financeMoney = fn ($amount) => '₦' . number_format((float) ($amount ?? 0), 2);
 
