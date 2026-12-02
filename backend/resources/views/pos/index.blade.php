@@ -63,6 +63,28 @@
         table { width:100%; border-collapse: collapse; }
         th, td { padding:6px 4px; text-align:left; font-size:13px; }
         th { border-bottom:1px solid var(--brand-border); }
+        .pos-products-header, .pos-modal-heading, .pos-modal-actions { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+        .pos-products-grid { display:grid; gap:8px; }
+        .pos-product-row { display:grid; grid-template-columns:56px minmax(0,1fr) auto; align-items:center; gap:12px; padding:10px; border:1px solid var(--brand-border); border-radius:12px; }
+        .pos-product-image { width:56px; height:56px; border-radius:9px; background:var(--brand-soft); object-fit:contain; }
+        .pos-product-name { margin:0 0 3px; font-size:14px; font-weight:800; }
+        .pos-product-meta { display:flex; align-items:center; flex-wrap:wrap; gap:5px 12px; color:var(--brand-muted); font-size:12px; }
+        .pos-product-actions { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:6px; }
+        .pos-product-actions button, .pos-product-actions a { padding:8px 10px; border:1px solid var(--brand-border); border-radius:9px; background:#fff; color:var(--brand-dark); text-decoration:none; font-size:12px; white-space:nowrap; }
+        .pos-product-actions .pos-danger { color:#b91c1c; background:#fef2f2; border-color:#fee2e2; }
+        .pos-product-actions .pos-available { color:#15803d; background:#f0fdf4; border-color:#dcfce7; }
+        .pos-modal { position:fixed; inset:0; z-index:1000; display:flex; align-items:center; justify-content:center; padding:16px; background:rgba(10,20,40,.55); }
+        .pos-modal.hidden { display:none; }
+        .pos-modal-card { width:min(520px,100%); max-height:calc(100vh - 32px); overflow:auto; display:grid; gap:9px; padding:20px; border-radius:16px; background:#fff; box-shadow:0 20px 60px rgba(10,20,40,.25); }
+        .pos-modal-heading { margin-bottom:4px; }
+        .pos-modal-actions { justify-content:flex-end; margin-top:4px; }
+        .pos-form-error { min-height:0; color:#b91c1c; font-size:13px; }
+        @media (max-width:760px) {
+            .pos-product-row { grid-template-columns:48px minmax(0,1fr); gap:8px; }
+            .pos-product-image { width:48px; height:48px; }
+            .pos-product-actions { grid-column:1 / -1; justify-content:flex-start; }
+            .pos-product-actions button, .pos-product-actions a { padding:8px; font-size:11px; }
+        }
     </style>
 </head>
 <body>
@@ -173,7 +195,48 @@
                 <div id="posParkedList" class="list" style="margin-top:8px;"></div>
             </div>
         </div>
+
+        <section class="card" id="posProductManagement">
+            <div class="pos-products-header">
+                <div>
+                    <h2 style="margin:0; font-size:18px;">Products</h2>
+                    <p class="muted" style="margin:4px 0 0;">View products and manage prices, stock, barcodes, and availability.</p>
+                </div>
+                <span id="posProductsCount" class="pill">Loading…</span>
+            </div>
+            <input id="posProductsSearch" type="search" placeholder="Search by product name or barcode" aria-label="Search products" style="margin:12px 0;">
+            <div id="posProductsMessage" class="muted" role="status" style="margin-bottom:8px;"></div>
+            <div id="posProductsGrid" class="pos-products-grid"></div>
+        </section>
     </main>
+
+    <div id="posProductEditModal" class="pos-modal hidden" role="dialog" aria-modal="true" aria-labelledby="posProductEditTitle">
+        <form id="posProductEditForm" class="pos-modal-card">
+            <div class="pos-modal-heading">
+                <div>
+                    <h2 id="posProductEditTitle" style="margin:0; font-size:19px;">Edit product</h2>
+                    <p class="muted" style="margin:4px 0 0;">Changes are saved to the product catalog.</p>
+                </div>
+                <button type="button" class="btn-ghost" data-close-product-editor aria-label="Close editor">✕</button>
+            </div>
+            <input type="hidden" id="posEditProductId">
+            <label for="posEditProductName">Product name</label>
+            <input id="posEditProductName" required maxlength="255">
+            <label for="posEditProductPrice">Price</label>
+            <input id="posEditProductPrice" type="number" min="0" step="0.01" required>
+            <label for="posEditProductStock">Stock</label>
+            <input id="posEditProductStock" type="number" min="0" step="1" required>
+            <label for="posEditProductBarcode">Barcode</label>
+            <input id="posEditProductBarcode" maxlength="64">
+            <label for="posEditProductDescription">Description</label>
+            <textarea id="posEditProductDescription" rows="3" style="width:100%; padding:12px; border:1px solid var(--brand-border); border-radius:12px; font:inherit; resize:vertical;"></textarea>
+            <div id="posProductEditError" class="pos-form-error" role="alert"></div>
+            <div class="pos-modal-actions">
+                <button type="button" class="btn-ghost" data-close-product-editor>Cancel</button>
+                <button type="submit" class="btn-primary" id="posProductSaveButton">Save changes</button>
+            </div>
+        </form>
+    </div>
 
     <script>
         const csrfMeta = document.querySelector('meta[name="csrf-token"]');
@@ -290,6 +353,13 @@
         const posParkBtn = document.getElementById('posParkBtn');
         const posParkedList = document.getElementById('posParkedList');
         const posSavedCustomers = document.getElementById('posSavedCustomers');
+        const posProductsGrid = document.getElementById('posProductsGrid');
+        const posProductsSearch = document.getElementById('posProductsSearch');
+        const posProductsCount = document.getElementById('posProductsCount');
+        const posProductsMessage = document.getElementById('posProductsMessage');
+        const posProductEditModal = document.getElementById('posProductEditModal');
+        const posProductEditForm = document.getElementById('posProductEditForm');
+        let posProducts = [];
         const barcodeCache = {};
         let menuCacheReady = false;
         let menuCache = [];
@@ -436,6 +506,178 @@
         };
 
         const getMissingPriceMessage = (item) => `${item?.name || 'This product'} price is missing. Please check product setup.`;
+
+        const escapeHtml = (value = '') => String(value).replace(/[&<>"']/g, (character) => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;',
+        }[character]));
+
+        const renderPosProducts = () => {
+            if (!posProductsGrid) return;
+            const search = (posProductsSearch?.value || '').trim().toLowerCase();
+            const filtered = posProducts.filter((product) =>
+                `${product.name || ''} ${product.barcode || ''} ${product.solution?.name || ''}`.toLowerCase().includes(search)
+            );
+
+            if (posProductsCount) posProductsCount.textContent = `${filtered.length} product${filtered.length === 1 ? '' : 's'}`;
+            if (!filtered.length) {
+                posProductsGrid.innerHTML = '<div class="muted" style="padding:14px 4px;">No products match your search.</div>';
+                return;
+            }
+
+            posProductsGrid.innerHTML = filtered.map((product) => {
+                const soldOut = Boolean(product.is_sold_out) || Number(product.stock) <= 0;
+                let image = product.image || '';
+                if (image && !/^https?:\/\//i.test(image) && !image.startsWith('/')) image = `/storage/${image}`;
+                const stockLabel = soldOut ? 'Sold out' : `${Number(product.stock) || 0} in stock`;
+                const barcode = product.barcode || '';
+                return `
+                    <article class="pos-product-row" data-pos-product-id="${Number(product.id)}">
+                        ${image
+                            ? `<img class="pos-product-image" src="${escapeHtml(image)}" alt="${escapeHtml(product.name)}" loading="lazy">`
+                            : '<div class="pos-product-image" aria-hidden="true"></div>'}
+                        <div style="min-width:0;">
+                            <h3 class="pos-product-name">${escapeHtml(product.name)}</h3>
+                            ${product.description ? `<div class="muted" style="margin-bottom:3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(product.description)}</div>` : ''}
+                            <div class="pos-product-meta">
+                                <span>${escapeHtml(product.solution?.name || 'Product')}</span>
+                                <span>${escapeHtml(stockLabel)}</span>
+                                <span>${escapeHtml(barcode ? `Barcode: ${barcode}` : 'No barcode')}</span>
+                                <strong style="color:var(--brand-dark);">${formatCurrency(product.price)}</strong>
+                            </div>
+                        </div>
+                        <div class="pos-product-actions">
+                            <button type="button" data-pos-action="edit">Edit</button>
+                            <button type="button" data-pos-action="sold-out" class="${soldOut ? 'pos-available' : 'pos-danger'}">${soldOut ? 'Mark available' : 'Mark sold out'}</button>
+                            <button type="button" data-pos-action="copy" ${barcode ? '' : 'disabled'}>Copy barcode</button>
+                            <a href="/barcode/${Number(product.id)}/print" target="_blank" rel="noopener">Print barcode</a>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        };
+
+        const loadPosProducts = async () => {
+            if (!posProductsGrid) return;
+            try {
+                const response = await safeRequest('/api/pos/products');
+                const data = await response.json();
+                posProducts = (Array.isArray(data) ? data : []).map((item) => normalizePosItem(item));
+                renderPosProducts();
+            } catch (error) {
+                if (posProductsMessage) posProductsMessage.textContent = error.message || 'Could not load products.';
+                if (posProductsCount) posProductsCount.textContent = 'Unavailable';
+            }
+        };
+
+        const openPosProductEditor = (product) => {
+            document.getElementById('posEditProductId').value = product.id;
+            document.getElementById('posEditProductName').value = product.name || '';
+            document.getElementById('posEditProductPrice').value = product.price ?? 0;
+            document.getElementById('posEditProductStock').value = product.stock ?? 0;
+            document.getElementById('posEditProductBarcode').value = product.barcode || '';
+            document.getElementById('posEditProductDescription').value = product.description || '';
+            document.getElementById('posProductEditError').textContent = '';
+            posProductEditModal.classList.remove('hidden');
+        };
+
+        posProductsSearch?.addEventListener('input', renderPosProducts);
+        posProductsGrid?.addEventListener('click', async (event) => {
+            const button = event.target.closest('[data-pos-action]');
+            if (!button) return;
+            const row = button.closest('[data-pos-product-id]');
+            const product = posProducts.find((item) => Number(item.id) === Number(row?.dataset.posProductId));
+            if (!product) return;
+
+            if (button.dataset.posAction === 'edit') {
+                openPosProductEditor(product);
+                return;
+            }
+
+            if (button.dataset.posAction === 'copy') {
+                if (!product.barcode) return;
+                try {
+                    await navigator.clipboard.writeText(product.barcode);
+                    showPosToast('Barcode copied.');
+                } catch {
+                    const field = document.createElement('textarea');
+                    field.value = product.barcode;
+                    document.body.appendChild(field);
+                    field.select();
+                    document.execCommand('copy');
+                    field.remove();
+                    showPosToast('Barcode copied.');
+                }
+                return;
+            }
+
+            if (button.dataset.posAction === 'sold-out') {
+                button.disabled = true;
+                try {
+                    const response = await safeRequest(`/api/pos/products/${product.id}/toggle-sold-out`, { method: 'POST' });
+                    const result = await response.json();
+                    product.is_sold_out = result.is_sold_out;
+                    if (result.stock !== undefined) product.stock = result.stock;
+                    renderPosProducts();
+                    showPosToast(product.is_sold_out ? `${product.name} marked sold out.` : `${product.name} marked available.`);
+                } catch (error) {
+                    button.disabled = false;
+                    alert(error.message || 'Could not update product availability.');
+                }
+            }
+        });
+
+        document.querySelectorAll('[data-close-product-editor]').forEach((button) => {
+            button.addEventListener('click', () => posProductEditModal.classList.add('hidden'));
+        });
+
+        posProductEditModal?.addEventListener('click', (event) => {
+            if (event.target === posProductEditModal) posProductEditModal.classList.add('hidden');
+        });
+
+        posProductEditForm?.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const productId = document.getElementById('posEditProductId').value;
+            const product = posProducts.find((item) => Number(item.id) === Number(productId));
+            const saveButton = document.getElementById('posProductSaveButton');
+            const errorMessage = document.getElementById('posProductEditError');
+            if (!product) return;
+
+            saveButton.disabled = true;
+            errorMessage.textContent = '';
+            try {
+                const response = await safeRequest(`/api/pos/products/${productId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: document.getElementById('posEditProductName').value.trim(),
+                        price: document.getElementById('posEditProductPrice').value,
+                        stock: document.getElementById('posEditProductStock').value,
+                        barcode: document.getElementById('posEditProductBarcode').value.trim(),
+                        description: document.getElementById('posEditProductDescription').value.trim(),
+                    }),
+                });
+                const updated = await response.json();
+                Object.assign(product, updated);
+                posCart.forEach((cartItem) => {
+                    if (Number(cartItem.id) === Number(product.id)) {
+                        cartItem.name = product.name;
+                        cartItem.price = normalizePrice(product.price, cartItem.price);
+                    }
+                });
+                renderPosCart();
+                menuCache = menuCache.map((item) => Number(item.id) === Number(product.id) ? { ...item, ...updated } : item);
+                localStorage.setItem('pos_menu_cache', JSON.stringify(menuCache.slice(0, 200)));
+                Object.keys(barcodeCache).forEach((key) => delete barcodeCache[key]);
+                menuCache.forEach((item) => { if (item.barcode) barcodeCache[item.barcode] = normalizePosItem(item); });
+                renderPosProducts();
+                posProductEditModal.classList.add('hidden');
+                showPosToast('Product updated.');
+            } catch (error) {
+                errorMessage.textContent = error.message || 'Could not save product changes.';
+            } finally {
+                saveButton.disabled = false;
+            }
+        });
 
         const renderSuggestions = (items) => {
             if (!posSuggestions) return;
@@ -815,6 +1057,7 @@
                 openPosReceipt(order);
                 posCart = [];
                 renderPosCart();
+                loadPosProducts();
                 saveRecentCustomer(payload.customer_name, payload.customer_phone);
                 if (posBarcodeInput) {
                     posBarcodeInput.value = '';
@@ -1246,6 +1489,7 @@
         loadMenuCacheFromStorage();
         if (posBarcodeInput) posBarcodeInput.focus();
         prefetchMenuCache().catch(() => {});
+        loadPosProducts();
         ordersPoller = createPoller(loadPosOrders, 5000, {
             onError: (err) => console.warn('Orders refresh failed', err),
         });

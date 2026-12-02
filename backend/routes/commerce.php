@@ -112,6 +112,8 @@ Route::prefix('api/pos')->group(function () {
 Route::middleware('auth')->prefix('api/pos')->group(function () {
     Route::get('/barcode/{barcode}', [App\Http\Controllers\Commerce\PosController::class, 'lookupBarcode']);
     Route::get('/search/{query}', [App\Http\Controllers\Commerce\PosController::class, 'searchProducts']);
+    Route::put('/products/{solutionItem}', [App\Http\Controllers\Commerce\PosController::class, 'updateProduct']);
+    Route::post('/products/{solutionItem}/toggle-sold-out', [App\Http\Controllers\Commerce\PosController::class, 'toggleProductSoldOut']);
     Route::post('/complete-sale', [App\Http\Controllers\Commerce\PosController::class, 'completeSale']);
 });
 

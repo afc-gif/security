@@ -81,6 +81,7 @@ class PosController extends Controller
                         'price' => $price,
                         'unit_price' => $price,
                         'stock' => $item->stock ?? 999,
+                        'is_sold_out' => (bool) $item->is_sold_out,
                         'image' => $item->image,
                         'solution' => [
                             'id' => $item->solution?->id,
@@ -140,6 +141,54 @@ class PosController extends Controller
                 500
             );
         }
+    }
+
+    public function updateProduct(SolutionItem $solutionItem): JsonResponse
+    {
+        $this->authorizeProductManagement();
+
+        $data = request()->validate([
+            'name' => 'required|string|max:255',
+            'barcode' => 'nullable|string|max:64|unique:solution_items,barcode,' . $solutionItem->id,
+            'description' => 'nullable|string',
+            'price' => 'required|numeric|min:0',
+            'stock' => 'required|integer|min:0',
+        ]);
+
+        // Keep the existing barcode if the field is submitted blank.
+        $data['barcode'] = $data['barcode'] ?: $solutionItem->barcode;
+        $solutionItem->update($data);
+
+        return response()->json([
+            'id' => $solutionItem->id,
+            'name' => $solutionItem->name,
+            'barcode' => $solutionItem->barcode,
+            'description' => $solutionItem->description,
+            'price' => $this->resolvePosPrice($solutionItem),
+            'unit_price' => $this->resolvePosPrice($solutionItem),
+            'stock' => $solutionItem->stock,
+            'is_sold_out' => (bool) $solutionItem->is_sold_out,
+            'image' => $solutionItem->image,
+            'solution' => ['name' => $solutionItem->solution?->name ?? 'Solution'],
+        ]);
+    }
+
+    public function toggleProductSoldOut(SolutionItem $solutionItem): JsonResponse
+    {
+        $this->authorizeProductManagement();
+        $solutionItem->update(['is_sold_out' => ! (bool) $solutionItem->is_sold_out]);
+
+        return response()->json([
+            'id' => $solutionItem->id,
+            'is_sold_out' => (bool) $solutionItem->is_sold_out,
+            'stock' => $solutionItem->stock,
+        ]);
+    }
+
+    private function authorizeProductManagement(): void
+    {
+        $user = auth()->user();
+        abort_unless($user && ($user->isAdmin() || $user->isPos()), 403);
     }
 
     /**
