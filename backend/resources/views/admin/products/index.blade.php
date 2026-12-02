@@ -2,18 +2,69 @@
 
 @section('content')
 <style>
-/* Keep product card actions visible on admin/products regardless of global theme CSS */
+/* Keep the catalog tidy inside the admin shell at desktop and tablet widths. */
 #productsGrid .product-card {
-    height: auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    min-width: 0 !important;
     min-height: 0 !important;
-    max-height: none !important;
-    overflow: visible !important;
+    overflow: hidden !important;
+    border-radius: 14px !important;
 }
 
-#productsGrid .product-card > div {
+#productsGrid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 245px), 1fr));
+    gap: 16px;
+    align-items: stretch;
+}
+
+#productsGrid .product-card > div:first-child {
+    height: 132px !important;
+    min-height: 132px !important;
+    flex: 0 0 132px;
+}
+
+#productsGrid .product-card > div:first-child img {
+    object-fit: contain !important;
+    padding: 10px;
+}
+
+#productsGrid .product-card > div:last-child {
+    display: flex !important;
+    flex: 1 1 auto;
     height: auto !important;
-    min-height: 0 !important;
-    max-height: none !important;
+    padding: 13px !important;
+}
+
+#productsGrid .product-card .product-heading {
+    min-height: 58px;
+}
+
+#productsGrid .product-card .product-price {
+    min-height: 47px;
+    display: flex;
+    align-items: center;
+}
+
+#productsGrid .product-card .product-barcode {
+    min-height: 54px;
+    max-height: 54px;
+    overflow: hidden;
+}
+
+#productsGrid .product-card .product-actions {
+    margin-top: auto;
+    padding-top: 2px;
+}
+
+#productsGrid .product-card button,
+#productsGrid .product-card a {
+    min-height: 34px;
+    line-height: 1.25;
+}
+
+#productsGrid .product-card .toggle-display {
+    min-height: 0;
 }
 
 #productsGrid .product-card .line-clamp-2 {
@@ -62,7 +113,7 @@
 
         @if(count($flattened) > 0)
             <!-- Compact Stats Bar -->
-            <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-4 mb-6 flex flex-wrap gap-4">
+            <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-4 mb-5 flex flex-wrap items-center gap-x-5 gap-y-3">
                 <div class="flex items-center gap-2">
                     <span class="text-2xl font-bold text-gray-900">{{ count($flattened) }}</span>
                     <span class="text-sm text-gray-600">Total Products</span>
@@ -85,7 +136,7 @@
             </div>
 
             <!-- Search & Filter Bar -->
-            <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-4 mb-6">
+            <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-4 mb-5">
                 <div class="flex flex-col gap-4">
                     <!-- Main Search -->
                     <div class="relative">
@@ -150,26 +201,28 @@
                         <!-- Product Info -->
                         <div class="p-4 flex flex-col h-full">
                             <!-- Name & Category -->
-                            <div class="mb-3 flex-shrink-0">
+                            <div class="product-heading mb-2 flex-shrink-0">
                                 <h3 class="text-sm font-bold text-gray-900 line-clamp-2 leading-tight mb-1">{{ $item['name'] }}</h3>
                                 <p class="text-xs text-blue-600 font-medium">{{ $row['category'] }}</p>
                             </div>
 
                             <!-- Price -->
-                            <div class="mb-3 py-2 border-t border-b border-gray-100 flex-shrink-0">
-                                <p class="text-2xl font-bold text-gray-900">{{ $item['price'] ?? '₦0.00' }}</p>
+                            <div class="product-price mb-2 py-1 border-t border-b border-gray-100 flex-shrink-0">
+                                <p class="text-xl font-bold text-gray-900">{{ $item['price'] ?? '₦0.00' }}</p>
                             </div>
 
                             <!-- Barcode -->
-                            @if(!empty($item['barcode']))
-                                <div class="mb-3 bg-gray-50 p-2 rounded text-xs flex-shrink-0">
+                            <div class="product-barcode mb-2 bg-gray-50 p-2 rounded text-xs flex-shrink-0">
+                                @if(!empty($item['barcode']))
                                     <p class="text-gray-500 mb-1">Barcode:</p>
                                     <code class="text-gray-900 font-mono break-all text-xs">{{ $item['barcode'] }}</code>
-                                </div>
-                            @endif
+                                @else
+                                    <p class="text-gray-400">No barcode</p>
+                                @endif
+                            </div>
 
                             <!-- Toggle Switch -->
-                            <div class="mb-3 bg-gray-50 p-2 rounded flex items-center justify-between flex-shrink-0">
+                            <div class="mb-2 bg-gray-50 p-2 rounded flex items-center justify-between flex-shrink-0">
                                 <p class="text-xs text-gray-600 font-medium">Show on Web</p>
                                 @if(!empty($item['id']))
                                     <?php 
@@ -184,7 +237,7 @@
                             </div>
 
                             <!-- Actions -->
-                            <div class="space-y-2 flex-1 flex flex-col justify-end">
+                            <div class="product-actions space-y-1.5 flex-1 flex flex-col">
                                 @php($itemId = $item['id'] ?? null)
                                 @php($resolvedSolutionId = $item['solution_id'] ?? $row['solution_id'] ?? null)
                                 @php($resolvedProductId = $item['product_id'] ?? null)
