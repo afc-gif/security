@@ -2,69 +2,185 @@
 
 @section('content')
 <style>
-/* Keep the catalog tidy inside the admin shell at desktop and tablet widths. */
+/* Compact horizontal rows keep product data and actions together. */
 #productsGrid .product-card {
-    display: flex !important;
-    flex-direction: column !important;
+    display: grid !important;
+    grid-template-columns: 76px minmax(0, 1fr) !important;
+    align-items: center !important;
     min-width: 0 !important;
     min-height: 0 !important;
     overflow: hidden !important;
     border-radius: 14px !important;
+    padding: 12px !important;
 }
 
 #productsGrid {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 245px), 1fr));
-    gap: 16px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
     align-items: stretch;
 }
 
 #productsGrid .product-card > div:first-child {
-    height: 132px !important;
-    min-height: 132px !important;
-    flex: 0 0 132px;
+    position: relative;
+    width: 64px;
+    height: 64px !important;
+    min-height: 64px !important;
+    border-radius: 10px;
 }
 
 #productsGrid .product-card > div:first-child img {
     object-fit: contain !important;
-    padding: 10px;
+    padding: 5px;
 }
 
 #productsGrid .product-card > div:last-child {
-    display: flex !important;
-    flex: 1 1 auto;
+    min-width: 0;
+    display: block !important;
     height: auto !important;
-    padding: 13px !important;
+    padding: 0 0 0 12px !important;
+}
+
+#productsGrid .product-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(230px, 30%);
+    align-items: center;
+    gap: 14px;
+}
+
+#productsGrid .product-details {
+    min-width: 0;
 }
 
 #productsGrid .product-card .product-heading {
-    min-height: 58px;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 5px !important;
+}
+
+#productsGrid .product-card .product-heading h3 {
+    min-width: 0;
+    margin: 0 !important;
+}
+
+#productsGrid .product-card .product-heading p {
+    margin: 2px 0 0;
+}
+
+#productsGrid .product-status {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 5px;
+}
+
+#productsGrid .product-status span {
+    padding: 3px 6px !important;
+    font-size: 10px !important;
 }
 
 #productsGrid .product-card .product-price {
-    min-height: 47px;
+    min-height: 0;
     display: flex;
     align-items: center;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
 }
 
 #productsGrid .product-card .product-barcode {
-    min-height: 54px;
-    max-height: 54px;
+    min-height: 0;
+    max-width: 300px;
     overflow: hidden;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+}
+
+#productsGrid .product-facts {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+}
+
+#productsGrid .product-barcode p {
+    display: inline;
+    margin: 0 4px 0 0 !important;
+}
+
+#productsGrid .product-barcode code {
+    display: inline-block;
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: bottom;
+    white-space: nowrap;
 }
 
 #productsGrid .product-card .product-actions {
-    margin-top: auto;
-    padding-top: 2px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+#productsGrid .product-card .product-actions > .grid {
+    display: contents;
 }
 
 #productsGrid .product-card button,
 #productsGrid .product-card a {
-    min-height: 34px;
+    min-width: 0;
+    min-height: 30px;
     line-height: 1.25;
+    padding: 5px 7px !important;
+    font-size: 11px !important;
+    white-space: nowrap;
+}
+
+#productsGrid .product-card .action-wide {
+    grid-column: 1 / -1;
 }
 
 #productsGrid .product-card .toggle-display {
     min-height: 0;
+    width: 36px;
+    height: 20px;
+    padding: 0 !important;
+}
+
+#productsGrid .product-management {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+#productsGrid .product-management > div:first-child {
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+}
+
+@media (max-width: 720px) {
+    #productsGrid .product-body {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+    }
+
+    #productsGrid .product-management {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    #productsGrid .product-management > div:first-child {
+        justify-content: flex-start !important;
+        gap: 8px;
+    }
 }
 
 #productsGrid .product-card .line-clamp-2 {
@@ -175,7 +291,7 @@
                          data-sold-out="{{ !empty($item['is_sold_out']) ? 'true' : 'false' }}">
                         
                         <!-- Product Image -->
-                        <div class="relative h-40 bg-gradient-to-br from-gray-100 to-gray-200 overflow-hidden">
+                        <div class="relative bg-gradient-to-br from-gray-100 to-gray-200 overflow-hidden">
                             @if(!empty($item['image']))
                                 <img src="{{ $item['image'] }}" alt="{{ $item['name'] }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
                             @else
@@ -186,41 +302,45 @@
                                 </div>
                             @endif
                             
-                            <!-- Stock & Website Badges -->
-                            <div class="absolute top-2 right-2 flex flex-col items-end gap-1">
-                                @php($stock = $item['stock'] ?? 0)
-                                <span class="px-2 py-1 rounded text-xs font-semibold stock-badge @if(!empty($item['is_sold_out']) || $stock <= 0) bg-red-100 text-red-800 @else bg-green-100 text-green-800 @endif shadow-sm">
-                                    {{ !empty($item['is_sold_out']) || $stock <= 0 ? '✗ Sold Out' : '✓ ' . $stock }}
-                                </span>
-                                <span class="px-2 py-1 rounded text-xs font-semibold @if(!empty($item['display_on_website'])) bg-blue-100 text-blue-800 @else bg-gray-200 text-gray-700 @endif shadow-sm website-badge">
-                                    {{ !empty($item['display_on_website']) ? '✓ Web' : '✗ Web' }}
-                                </span>
-                            </div>
                         </div>
 
                         <!-- Product Info -->
-                        <div class="p-4 flex flex-col h-full">
+                        <div class="product-content">
+                            <div class="product-body">
+                              <div class="product-details">
                             <!-- Name & Category -->
                             <div class="product-heading mb-2 flex-shrink-0">
-                                <h3 class="text-sm font-bold text-gray-900 line-clamp-2 leading-tight mb-1">{{ $item['name'] }}</h3>
-                                <p class="text-xs text-blue-600 font-medium">{{ $row['category'] }}</p>
+                                <div class="min-w-0">
+                                    <h3 class="text-sm font-bold text-gray-900 line-clamp-2 leading-tight">{{ $item['name'] }}</h3>
+                                    <p class="text-xs text-blue-600 font-medium">{{ $row['category'] }}</p>
+                                </div>
+                                @php($stock = $item['stock'] ?? 0)
+                                <div class="product-status">
+                                    <span class="rounded text-xs font-semibold stock-badge @if(!empty($item['is_sold_out']) || $stock <= 0) bg-red-100 text-red-800 @else bg-green-100 text-green-800 @endif">
+                                        {{ !empty($item['is_sold_out']) || $stock <= 0 ? '✗ Sold Out' : '✓ ' . $stock }}
+                                    </span>
+                                    <span class="rounded text-xs font-semibold @if(!empty($item['display_on_website'])) bg-blue-100 text-blue-800 @else bg-gray-200 text-gray-700 @endif website-badge">
+                                        {{ !empty($item['display_on_website']) ? '✓ Web' : '✗ Web' }}
+                                    </span>
+                                </div>
                             </div>
 
-                            <!-- Price -->
-                            <div class="product-price mb-2 py-1 border-t border-b border-gray-100 flex-shrink-0">
-                                <p class="text-xl font-bold text-gray-900">{{ $item['price'] ?? '₦0.00' }}</p>
-                            </div>
-
-                            <!-- Barcode -->
-                            <div class="product-barcode mb-2 bg-gray-50 p-2 rounded text-xs flex-shrink-0">
+                            <div class="product-facts">
+                              <div class="product-price">
+                                <p class="text-lg font-bold text-gray-900">{{ $item['price'] ?? '₦0.00' }}</p>
+                              </div>
+                              <div class="product-barcode text-xs">
                                 @if(!empty($item['barcode']))
-                                    <p class="text-gray-500 mb-1">Barcode:</p>
-                                    <code class="text-gray-900 font-mono break-all text-xs">{{ $item['barcode'] }}</code>
+                                    <p class="text-gray-500">Barcode:</p>
+                                    <code class="text-gray-900 font-mono text-xs" title="{{ $item['barcode'] }}">{{ $item['barcode'] }}</code>
                                 @else
                                     <p class="text-gray-400">No barcode</p>
                                 @endif
+                              </div>
                             </div>
+                              </div>
 
+                              <div class="product-management">
                             <!-- Toggle Switch -->
                             <div class="mb-2 bg-gray-50 p-2 rounded flex items-center justify-between flex-shrink-0">
                                 <p class="text-xs text-gray-600 font-medium">Show on Web</p>
@@ -237,7 +357,7 @@
                             </div>
 
                             <!-- Actions -->
-                            <div class="product-actions space-y-1.5 flex-1 flex flex-col">
+                            <div class="product-actions">
                                 @php($itemId = $item['id'] ?? null)
                                 @php($resolvedSolutionId = $item['solution_id'] ?? $row['solution_id'] ?? null)
                                 @php($resolvedProductId = $item['product_id'] ?? null)
@@ -248,11 +368,11 @@
 
                                 {{-- Edit Button: Always visible, enabled if editUrl exists --}}
                                 @if(!empty($editUrl))
-                                    <a href="{{ $editUrl }}" class="block w-full text-center bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold py-2 rounded transition text-sm">
+                                    <a href="{{ $editUrl }}" class="action-wide block w-full text-center bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold py-2 rounded transition text-sm">
                                         ✏️ Edit
                                     </a>
                                 @else
-                                    <button type="button" class="w-full text-center bg-blue-50 text-blue-300 font-semibold py-2 rounded text-sm cursor-not-allowed opacity-50" disabled>
+                                    <button type="button" class="action-wide w-full text-center bg-blue-50 text-blue-300 font-semibold py-2 rounded text-sm cursor-not-allowed opacity-50" disabled>
                                         ✏️ Edit
                                     </button>
                                 @endif
@@ -289,9 +409,11 @@
                                 @endif
 
                                 {{-- Delete Button: Always visible, enabled if item exists --}}
-                                <button type="button" class="w-full bg-red-50 hover:bg-red-100 text-red-700 font-semibold py-2 rounded transition text-sm delete-menu-item" data-item-id="{{ $itemId }}" {{ $hasItem ? '' : 'disabled' }} @if(!$hasItem) style="opacity: 0.5; cursor: not-allowed;" @endif>
+                                <button type="button" class="action-wide w-full bg-red-50 hover:bg-red-100 text-red-700 font-semibold py-2 rounded transition text-sm delete-menu-item" data-item-id="{{ $itemId }}" {{ $hasItem ? '' : 'disabled' }} @if(!$hasItem) style="opacity: 0.5; cursor: not-allowed;" @endif>
                                     🗑️ Delete
                                 </button>
+                            </div>
+                              </div>
                             </div>
                         </div>
                     </div>
