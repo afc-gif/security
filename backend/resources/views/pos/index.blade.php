@@ -587,6 +587,18 @@
             return true;
         }
 
+        window.addLastLookupToPosCart = () => {
+            if (!lastLookup) return;
+            if (addToPosCart(lastLookup)) {
+                setPosStatus(`Added ${lastLookup.name}. Ready for next scan.`);
+                if (posBarcodeInput) {
+                    posBarcodeInput.value = '';
+                    posBarcodeInput.focus();
+                }
+                if (posLookupResult) posLookupResult.style.display = 'none';
+            }
+        };
+
         window.updatePosQty = (index, action) => {
             const item = posCart[index];
             if (!item) return;
@@ -609,6 +621,7 @@
                         <span class="pill">Barcode: ${normalizedItem.barcode || 'n/a'}</span>
                         <span class="pill">${normalizedItem.category && normalizedItem.category.name ? normalizedItem.category.name : 'Uncategorized'}</span>
                     </div>
+                    <button class="btn-primary" type="button" onclick="addLastLookupToPosCart()" style="margin-top:10px;">Add to cart</button>
                 </div>
             `;
         }
@@ -641,7 +654,10 @@
         async function lookupBarcode(barcode, { addToCartOnSuccess = false } = {}) {
             if (!barcode) return;
 
-            const isName = /^[a-zA-Z\s]+$/.test(barcode);
+            // Generated product barcodes can contain letters only. A scanner
+            // submits with Enter, so treat submitted values as exact barcodes
+            // before falling back to the name-search flow.
+            const isName = !addToCartOnSuccess && /^[a-zA-Z\s]+$/.test(barcode);
 
             if (isName) {
                 const matches = await findNameMatches(barcode);
