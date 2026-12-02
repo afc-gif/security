@@ -1073,8 +1073,7 @@
           <input 
             type="email" 
             id="userEmail" 
-            placeholder="Email Address" 
-            required
+            placeholder="Email Address (optional)"
             autocomplete="email">
           <input 
             type="text" 
@@ -1884,22 +1883,24 @@
       const email = document.getElementById('userEmail')?.value.trim();
       const location = document.getElementById('userLocation')?.value.trim();
 
-      if (!name || !email || !location) {
-        alert('Please fill in all required fields:\n- Your Name\n- Email Address\n- Delivery Location');
+      if (!name || !location) {
+        alert('Please fill in all required fields:\n- Your Name\n- Delivery Location');
         return;
       }
 
-      // Validate email format
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailRegex.test(email)) {
-        alert('Please enter a valid email address');
-        return;
+      // Email is optional, but validate it when the customer provides one.
+      if (email) {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+          alert('Please enter a valid email address');
+          return;
+        }
       }
 
       let orderSummary = `* ARTSCI Security Solutions - Order*\n\n`;
       orderSummary += `*Customer Details:*\n`;
       orderSummary += `Name: ${name}\n`;
-      orderSummary += `Email: ${email}\n`;
+      if (email) orderSummary += `Email: ${email}\n`;
       orderSummary += `Location: ${location}\n\n`;
       orderSummary += `*📦 Order Items:*\n`;
 
