@@ -52,12 +52,12 @@
 
                     <div>
                         <label for="quantity" class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wider">Quantity Bought *</label>
-                        <input id="quantity" type="number" name="quantity" value="{{ old('quantity') }}" min="0.01" step="0.01" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none" required placeholder="0.00">
+                        <input id="quantity" type="number" name="quantity" value="{{ old('quantity') }}" min="1" step="1" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none" required placeholder="0">
                     </div>
 
                     <div>
                         <label for="unit_cost" class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wider">Unit Cost (₦) *</label>
-                        <input id="unit_cost" type="number" name="unit_cost" value="{{ old('unit_cost') }}" min="0.00" step="0.01" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none" required placeholder="0.00">
+                        <input id="unit_cost" type="number" name="unit_cost" value="{{ old('unit_cost') }}" min="0" step="1" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none" required placeholder="0">
                     </div>
 
                     <div>

@@ -265,7 +265,7 @@
                             @csrf
                             <div class="finance-field">
                                 <label for="contract_value">Value</label>
-                                <input id="contract_value" type="number" name="contract_value" value="{{ old('contract_value', $project->financial?->contract_value) }}" min="0" step="0.01" placeholder="0.00">
+                                <input id="contract_value" type="number" name="contract_value" value="{{ old('contract_value', $project->financial?->contract_value) }}" min="0" step="1" placeholder="0">
                             </div>
                             <button type="submit" class="finance-btn finance-btn-secondary w-full">Save</button>
                         </form>
@@ -291,7 +291,7 @@
                 @csrf
                 <div class="finance-form-group">
                     <label for="payment_amount" class="finance-form-label">Amount</label>
-                    <input id="payment_amount" type="number" name="amount" min="0" step="0.01" required placeholder="0.00">
+                    <input id="payment_amount" type="number" name="amount" min="0" step="1" required placeholder="0">
                 </div>
                 <div class="finance-form-group">
                     <label for="payment_date" class="finance-form-label">Payment Date</label>
@@ -347,7 +347,7 @@
                     @method('PUT')
                     <div class="finance-form-group">
                         <label for="edit_payment_amount_{{ $payment->id }}" class="finance-form-label">Amount</label>
-                        <input id="edit_payment_amount_{{ $payment->id }}" type="number" name="amount" value="{{ old('amount', $payment->amount) }}" min="0" step="0.01" required placeholder="0.00">
+                        <input id="edit_payment_amount_{{ $payment->id }}" type="number" name="amount" value="{{ old('amount', $payment->amount) }}" min="0" step="1" required placeholder="0">
                     </div>
                     <div class="finance-form-group">
                         <label for="edit_payment_date_{{ $payment->id }}" class="finance-form-label">Payment Date</label>
@@ -410,7 +410,7 @@
                 </div>
                 <div class="finance-form-group">
                     <label for="expense_amount" class="finance-form-label">Amount</label>
-                    <input id="expense_amount" type="number" name="amount" min="0" step="0.01" required placeholder="0.00">
+                    <input id="expense_amount" type="number" name="amount" min="0" step="1" required placeholder="0">
                 </div>
                 <div class="finance-form-group">
                     <label for="expense_description" class="finance-form-label">Description (optional)</label>

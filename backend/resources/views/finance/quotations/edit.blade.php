@@ -143,12 +143,12 @@
 
                     <div class="flex items-center justify-between gap-4">
                         <label for="discount_amount" class="text-sm font-medium text-slate-600 whitespace-nowrap">Discount (₦):</label>
-                        <input id="discount_amount" name="discount_amount" value="{{ old('discount_amount', $quotation->discount_amount) }}" type="number" min="0" step="0.01" class="finance-form-input text-right w-32">
+                        <input id="discount_amount" name="discount_amount" value="{{ old('discount_amount', $quotation->discount_amount) }}" type="number" min="0" step="1" class="finance-form-input text-right w-32">
                     </div>
 
                     <div class="flex items-center justify-between gap-4">
                         <label for="tax_amount" class="text-sm font-medium text-slate-600 whitespace-nowrap">Tax (₦):</label>
-                        <input id="tax_amount" name="tax_amount" value="{{ old('tax_amount', $quotation->tax_amount) }}" type="number" min="0" step="0.01" class="finance-form-input text-right w-32">
+                        <input id="tax_amount" name="tax_amount" value="{{ old('tax_amount', $quotation->tax_amount) }}" type="number" min="0" step="1" class="finance-form-input text-right w-32">
                     </div>
 
                     <hr class="border-slate-300 my-2">
@@ -242,7 +242,7 @@
                 <input type="number" name="items[${index}][quantity]" value="${normalizeWholeQuantity(qty)}" min="1" step="1" required class="finance-form-input item-qty text-right">
             </td>
             <td class="p-3">
-                <input type="number" name="items[${index}][unit_price]" value="${price}" min="0" step="0.01" required class="finance-form-input item-price text-right">
+                <input type="number" name="items[${index}][unit_price]" value="${price}" min="0" step="1" required class="finance-form-input item-price text-right">
             </td>
             <td class="p-3 text-right font-bold text-slate-800 item-total">₦0.00</td>
             <td class="p-3 text-center">

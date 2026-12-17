@@ -54,7 +54,7 @@
 
         <div>
             <label for="quantity" class="block text-sm font-medium text-gray-700 mb-1">Quantity</label>
-            <input id="quantity" type="number" name="quantity" value="{{ old('quantity', $editing ? $materialCost->quantity : '') }}" min="0" step="0.01" class="w-full border border-gray-300 rounded-lg px-3 py-2" required>
+            <input id="quantity" type="number" name="quantity" value="{{ old('quantity', $editing ? $materialCost->quantity : '') }}" min="1" step="1" class="w-full border border-gray-300 rounded-lg px-3 py-2" required>
         </div>
 
         <div>
@@ -64,7 +64,7 @@
 
         <div>
             <label for="unit_cost" class="block text-sm font-medium text-gray-700 mb-1">Unit Cost</label>
-            <input id="unit_cost" type="number" name="unit_cost" value="{{ old('unit_cost', $editing ? $materialCost->unit_cost : '') }}" min="0" step="0.01" class="w-full border border-gray-300 rounded-lg px-3 py-2" required>
+            <input id="unit_cost" type="number" name="unit_cost" value="{{ old('unit_cost', $editing ? $materialCost->unit_cost : '') }}" min="0" step="1" class="w-full border border-gray-300 rounded-lg px-3 py-2" required>
         </div>
 
         <div>

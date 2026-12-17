@@ -208,7 +208,7 @@
 
                 <div class="finance-form-group">
                     <label for="amount" class="finance-form-label">Amount (₦)</label>
-                    <input id="amount" name="amount" value="{{ old('amount') }}" type="number" min="0" step="0.01" required placeholder="20000" class="finance-form-input">
+                    <input id="amount" name="amount" value="{{ old('amount') }}" type="number" min="0" step="1" required placeholder="20000" class="finance-form-input">
                 </div>
 
                 <div class="finance-form-group">
@@ -310,7 +310,7 @@
 
                 <div class="finance-form-group">
                     <label for="payment_amount" class="finance-form-label">Amount (₦)</label>
-                    <input id="payment_amount" name="amount" value="{{ old('amount') }}" type="number" min="0.01" step="0.01" required placeholder="1000000" class="finance-form-input">
+                    <input id="payment_amount" name="amount" value="{{ old('amount') }}" type="number" min="1" step="1" required placeholder="1000000" class="finance-form-input">
                 </div>
 
                 <div class="finance-form-group">
